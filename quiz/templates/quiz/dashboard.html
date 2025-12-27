@@ -1,0 +1,103 @@
+{% extends 'quiz/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <div class="card p-5 shadow-lg">
+            <h2 class="mb-4 text-primary fw-bold">Design Your Test</h2>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <h5 class="mb-3 text-muted border-bottom pb-2"><i class="bi bi-diagram-3"></i> Select Topics</h5>
+                <div class="card mb-4">
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                        <ul class="list-unstyled mb-0">
+                            {% include "quiz/topic_tree.html" with nodes=topic_tree %}
+                        </ul>
+                    </div>
+                    <div class="card-footer text-muted small">
+                        * Selecting a main topic automatically selects all sub-topics.
+                    </div>
+                </div>
+
+                <h5 class="mb-3 text-muted border-bottom pb-2"><i class="bi bi-sliders"></i> Configuration</h5>
+                
+                <div class="row mb-4">
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-bold">Filter Questions</label>
+                        <div class="d-flex gap-2">
+                            <input type="checkbox" class="btn-check" name="filter_type" value="unseen" id="filterUnseen" checked>
+                            <label class="btn btn-outline-primary" for="filterUnseen">New / Unseen</label>
+
+                            <input type="checkbox" class="btn-check" name="filter_type" value="incorrect" id="filterIncorrect" checked>
+                            <label class="btn btn-outline-danger" for="filterIncorrect">Previously Incorrect</label>
+                            
+                            <input type="checkbox" class="btn-check" name="filter_type" value="correct" id="filterCorrect" checked>
+                            <label class="btn btn-outline-success" for="filterCorrect">Previously Correct</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-bold">Session Mode</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check border p-3 rounded flex-fill">
+                                <input class="form-check-input" type="radio" name="mode" value="practice" id="modePractice" checked>
+                                <label class="form-check-label w-100" for="modePractice">
+                                    <strong>📖 Practice Mode</strong><br>
+                                    <small class="text-muted">Instant feedback and explanations.</small>
+                                </label>
+                            </div>
+                            <div class="form-check border p-3 rounded flex-fill">
+                                <input class="form-check-input" type="radio" name="mode" value="exam" id="modeExam">
+                                <label class="form-check-label w-100" for="modeExam">
+                                    <strong>⏱️ Exam Mode</strong><br>
+                                    <small class="text-muted">No feedback until end.</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">No. of Questions</label>
+                        <input type="number" name="num_questions" class="form-control" value="10" min="1">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Time Limit (Minutes)</label>
+                        <input type="number" name="time_limit" class="form-control" value="0" placeholder="0 for unlimited">
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">Start Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkboxes = document.querySelectorAll('.topic-checkbox');
+        checkboxes.forEach(box => {
+            box.addEventListener('change', function() {
+                const parentLi = this.closest('li');
+                const children = parentLi.querySelectorAll('input[type="checkbox"]');
+                children.forEach(child => {
+                    if (child !== this) {
+                        child.checked = this.checked;
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% for node in nodes %}
+<li class="mb-2" style="list-style-type: none;">
+    <div class="form-check">
+        <input class="form-check-input topic-checkbox" type="checkbox" name="topics" value="{{ node.topic.id }}" id="t{{ node.topic.id }}">
+        <label class="form-check-label" for="t{{ node.topic.id }}">
+            {{ node.topic.name }} 
+            <span class="text-muted small">({{ node.count }} Questions)</span>
+        </label>
+    </div>
+    
+    {% if node.children %}
+        <ul class="list-unstyled ms-4 mt-1 border-start ps-3" style="border-color: var(--bs-border-color) !important;">
+            {% include "quiz/topic_tree.html" with nodes=node.children %}
+        </ul>
+    {% endif %}
+</li>
+{% endfor %}

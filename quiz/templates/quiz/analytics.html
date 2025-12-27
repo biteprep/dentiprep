@@ -1,0 +1,61 @@
+{% extends 'quiz/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <h2 class="mb-4 fw-bold text-primary"><i class="bi bi-bar-chart-line-fill"></i> Performance Analytics</h2>
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 bg-primary text-white text-center p-3">
+                    <h3>{{ total }}</h3>
+                    <span>Questions Attempted</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 bg-success text-white text-center p-3">
+                    <h3>{{ correct }}</h3>
+                    <span>Correct Answers</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 bg-info text-white text-center p-3">
+                    <h3>{{ percentage }}%</h3>
+                    <span>Overall Pass Rate</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-4 shadow-sm border-0 mb-4">
+            <h5 class="text-muted">Accuracy</h5>
+            <div class="progress" style="height: 25px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{ percentage }}%">{{ percentage }}%</div>
+                <div class="progress-bar bg-danger" role="progressbar" style="width: {{ 100|add:"-"|add:percentage }}%"></div>
+            </div>
+        </div>
+
+        <div class="card p-4 shadow-sm border-0">
+            <h5 class="text-danger mb-3"><i class="bi bi-exclamation-circle-fill"></i> Topics to Review (Most Incorrect)</h5>
+            {% if weak_topics %}
+                <ul class="list-group list-group-flush">
+                    {% for topic in weak_topics %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-bold">{{ topic.name }}</span>
+                            <small class="text-muted d-block">{{ topic.parent.name|default:"" }}</small>
+                        </div>
+                        <span class="badge bg-danger rounded-pill">{{ topic.wrong_count }} Mistakes</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-success">No specific weak topics found yet. Keep practicing!</p>
+            {% endif %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'home' %}" class="btn btn-primary btn-lg rounded-pill">Start Targeted Practice</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'quiz/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-secondary">Question {{ index }} of {{ total }}</span>
+            {% if time_limit > 0 %}
+                <span class="badge bg-danger fs-6"><i class="bi bi-alarm"></i> <span id="timer">--:--</span></span>
+            {% endif %}
+        </div>
+
+        <div class="card p-4">
+            <h4 class="mb-4">{{ question.text }}</h4>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="list-group mb-4">
+                    <label class="list-group-item list-group-item-action p-3">
+                        <input class="form-check-input me-2" type="radio" name="option" value="A" required {% if feedback %}disabled{% endif %}>
+                        A) {{ question.option_a }}
+                    </label>
+                    <label class="list-group-item list-group-item-action p-3">
+                        <input class="form-check-input me-2" type="radio" name="option" value="B" {% if feedback %}disabled{% endif %}>
+                        B) {{ question.option_b }}
+                    </label>
+                    <label class="list-group-item list-group-item-action p-3">
+                        <input class="form-check-input me-2" type="radio" name="option" value="C" {% if feedback %}disabled{% endif %}>
+                        C) {{ question.option_c }}
+                    </label>
+                    <label class="list-group-item list-group-item-action p-3">
+                        <input class="form-check-input me-2" type="radio" name="option" value="D" {% if feedback %}disabled{% endif %}>
+                        D) {{ question.option_d }}
+                    </label>
+                </div>
+
+                {% if not feedback %}
+                    <button type="submit" class="btn btn-primary w-100 py-2">Submit Answer</button>
+                {% endif %}
+            </form>
+
+            {% if feedback %}
+                <div class="mt-4 p-4 rounded {% if is_correct %}bg-success-subtle text-success-emphasis{% else %}bg-danger-subtle text-danger-emphasis{% endif %}">
+                    <h4 class="alert-heading">{{ feedback }}</h4>
+                    <p class="mb-0"><strong>Explanation:</strong> {{ question.explanation }}</p>
+                </div>
+                
+                <div class="mt-3 text-end">
+                    <a href="{% url 'next_question' %}" class="btn btn-dark btn-lg">Next Question <i class="bi bi-arrow-right"></i></a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if time_limit > 0 %}
+<script>
+    // Note: In a real production app, we would sync this with the server start time.
+    // For this local version, we will use a simple countdown.
+    
+    // We check if a timer is already running in sessionStorage, else start new
+    let totalSeconds = sessionStorage.getItem('quizTimer') || {{ time_limit }};
+    
+    const timerElem = document.getElementById('timer');
+    
+    const interval = setInterval(() => {
+        if (totalSeconds <= 0) {
+            clearInterval(interval);
+            alert("Time is up!");
+            window.location.href = "{% url 'next_question' %}"; // Or force finish
+        } else {
+            totalSeconds--;
+            sessionStorage.setItem('quizTimer', totalSeconds);
+            
+            let m = Math.floor(totalSeconds / 60);
+            let s = totalSeconds % 60;
+            timerElem.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+    }, 1000);
+</script>
+{% endif %}
+{% endblock %}

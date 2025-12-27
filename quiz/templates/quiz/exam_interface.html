@@ -1,0 +1,103 @@
+{% extends 'quiz/base.html' %}
+
+{% block content %}
+<style>
+    .q-grid-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #dee2e6; border-radius: 5px; text-decoration: none; color: #333; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
+    .q-grid-btn:hover { background-color: #e9ecef; }
+    .q-current { border: 2px solid #4a90e2 !important; }
+    .q-answered { background-color: #d1e7dd; border-color: #badbcc; color: #0f5132; }
+    .q-flagged { background-color: #fff3cd; border-color: #ffecb5; color: #664d03; position: relative; }
+    .q-flagged::after { content: '🚩'; position: absolute; top: -5px; right: -5px; font-size: 10px; }
+    [data-bs-theme="dark"] .q-grid-btn { background-color: #212529; border-color: #495057; color: #e0e0e0; }
+    [data-bs-theme="dark"] .q-answered { background-color: #053b23; border-color: #0f5132; color: #75b798; }
+    [data-bs-theme="dark"] .q-flagged { background-color: #533f03; border-color: #664d03; color: #ffda6a; }
+</style>
+
+<div class="row">
+    <div class="col-lg-9 mb-4">
+        <div class="card p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="mb-0 text-primary">Question {{ current_index }}</h4>
+                <div class="d-flex gap-2">
+                    {% if user.is_staff %}
+                    <a href="{% url 'edit_question' question.id %}" target="_blank" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-pencil-fill"></i> Edit
+                    </a>
+                    {% endif %}
+
+                    <form method="post" action="">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="flag">
+                        <button type="submit" class="btn {% if is_flagged %}btn-warning{% else %}btn-outline-secondary{% endif %} btn-sm">
+                            <i class="bi bi-flag-fill"></i> {% if is_flagged %}Flagged{% else %}Flag{% endif %}
+                        </button>
+                    </form>
+                    
+                    {% if time_limit > 0 %}
+                    <span class="badge bg-danger fs-6 d-flex align-items-center"><i class="bi bi-clock me-1"></i> <span id="timer">--:--</span></span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <p class="lead mb-4">{{ question.text }}</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="submit">
+                <div class="list-group mb-4">
+                    {% if mode == 'practice' and feedback %}
+                         <button type="button" class="list-group-item list-group-item-action p-3 {% if selected_option == 'A' %}active{% endif %}" disabled><strong>A)</strong> {{ question.option_a }}</button>
+                         <button type="button" class="list-group-item list-group-item-action p-3 {% if selected_option == 'B' %}active{% endif %}" disabled><strong>B)</strong> {{ question.option_b }}</button>
+                         <button type="button" class="list-group-item list-group-item-action p-3 {% if selected_option == 'C' %}active{% endif %}" disabled><strong>C)</strong> {{ question.option_c }}</button>
+                         <button type="button" class="list-group-item list-group-item-action p-3 {% if selected_option == 'D' %}active{% endif %}" disabled><strong>D)</strong> {{ question.option_d }}</button>
+                    {% else %}
+                        <button type="submit" name="option" value="A" class="list-group-item list-group-item-action p-3 {% if selected_option == 'A' %}active{% endif %}"><strong>A)</strong> {{ question.option_a }}</button>
+                        <button type="submit" name="option" value="B" class="list-group-item list-group-item-action p-3 {% if selected_option == 'B' %}active{% endif %}"><strong>B)</strong> {{ question.option_b }}</button>
+                        <button type="submit" name="option" value="C" class="list-group-item list-group-item-action p-3 {% if selected_option == 'C' %}active{% endif %}"><strong>C)</strong> {{ question.option_c }}</button>
+                        <button type="submit" name="option" value="D" class="list-group-item list-group-item-action p-3 {% if selected_option == 'D' %}active{% endif %}"><strong>D)</strong> {{ question.option_d }}</button>
+                    {% endif %}
+                </div>
+            </form>
+
+            {% if mode == 'practice' and feedback %}
+                <div class="alert {% if is_correct %}alert-success{% else %}alert-danger{% endif %} mt-3">
+                    <strong>{{ feedback }}</strong>
+                    <hr>
+                    <p class="mb-0">{{ question.explanation }}</p>
+                </div>
+                <div class="d-flex justify-content-end mt-3">
+                    {% if current_index < total %}
+                        <a href="?q={{ current_index|add:"1" }}" class="btn btn-primary px-4">Next Question</a>
+                    {% else %}
+                        <a href="{% url 'finish_quiz' %}" class="btn btn-success px-4">Finish Session</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if mode == 'exam' %}
+            <div class="d-flex justify-content-end mt-auto pt-3">
+                 <span class="text-muted small me-3 align-self-center"><i class="bi bi-info-circle"></i> Exam Mode: Answers save automatically.</span>
+                 {% if current_index == total %}
+                    <a href="{% url 'finish_quiz' %}" class="btn btn-success px-4">Submit Exam</a>
+                 {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light fw-bold text-dark">Question Navigator</div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    {% for item in grid_data %}
+                    <a href="?q={{ item.num }}" class="q-grid-btn {% if item.is_current %}q-current{% endif %} {% if item.status == 'answered' %}q-answered{% endif %} {% if item.status == 'flagged' %}q-flagged{% endif %}">{{ item.num }}</a>
+                    {% endfor %}
+                </div>
+                <hr>
+                <div class="d-grid"><a href="{% url 'finish_quiz' %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('End the session?');">End Session</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

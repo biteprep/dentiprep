@@ -1,0 +1,25 @@
+{% extends 'quiz/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center text-center" style="height: 60vh;">
+    <div class="col-md-8">
+        <div class="card p-5 shadow-lg border-0">
+            <h1 class="display-4 text-primary mb-3 fw-bold">Hello, Future Dentist Minha!</h1>
+            
+            <h4 class="text-muted fst-italic mb-5">"{{ daily_message }}"</h4>
+            
+            <div class="d-grid gap-2 col-md-6 mx-auto">
+                <a href="{% url 'home' %}" class="btn btn-primary btn-lg shadow rounded-pill">
+                    Start Practicing
+                </a>
+                
+                {% if user.is_staff %}
+                <a href="{% url 'manage_questions' %}" class="btn btn-outline-secondary btn-sm mt-3 border-0">
+                    <i class="bi bi-gear-fill"></i> Manage Questions
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
